@@ -47,6 +47,11 @@ h1{font:italic 500 clamp(36px,10.5vw,52px)/1.08 "Bodoni Moda",Georgia,serif;lett
 .seal{flex:none;width:78px;height:78px}
 #close{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border:1px solid #5a0f2255;border-radius:99px;background:none;color:var(--pen)}
 #close:hover{background:#5a0f2212}
+#leave{position:fixed;z-index:4;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;padding:22px 20px 18px;text-align:center;border-radius:22px;background:#3a0a17;border:1px solid #ffd9b466;box-shadow:0 0 0 100vmax #12020699,0 20px 60px #000}
+#leave h2{font:italic 500 25px/1.2 "Bodoni Moda",Georgia,serif;margin-bottom:6px;text-wrap:balance}
+#leave p{font-size:15px;color:var(--soft);margin-bottom:16px;text-wrap:balance}
+#leave .tip{margin:14px 0 0}
+#leave .tip.big{color:var(--gold);font-weight:700}
 [hidden]{display:none!important}
 @media(min-width:860px) and (min-aspect-ratio:23/20){
 main{justify-content:center;text-align:left;padding:0 max(5vw,30px) 0 60vw;background:linear-gradient(90deg,transparent 52%,#120206a6 78%)}
@@ -87,6 +92,13 @@ h1{font-size:clamp(46px,5vw,76px)}
     </div>
     <button id="close">Back to the snow globe</button>
   </div>
+</div>
+
+<div id="leave" role="dialog" aria-label="Open in your browser" hidden>
+  <h2>This looks best in your browser</h2>
+  <p>The snow globe and its music work better there.</p>
+  <div class="row" id="ways"></div>
+  <p class="tip" id="tip">If nothing happens, open this app's menu (⋯ or ⋮) and choose "Open in browser".</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -214,6 +226,40 @@ addEventListener("keydown", e => { if (e.key === "Escape" && !$("veil").hidden) 
 function flat(){ // no 3D on this device: the letter still opens
   say("Your letter is here.", ""); $("go").textContent = "Open your letter"; $("go").onclick = openLetter;
 }
+
+/* ===== Leaving a message app's built-in viewer for a real browser ===== */
+function leaveApp(){
+  const ua = navigator.userAgent, android = /Android/i.test(ua), ios = /iPhone|iPad|iPod/i.test(ua);
+  if (self !== top || !/^https?:$/.test(location.protocol) || !(android || ios)) return;
+  const app = /FBAN|FBAV|FB_IAB|Messenger|Instagram|\bLine\/|Viber|MicroMessenger|Telegram|musical_ly|BytedanceWebview|TikTok|Snapchat|Twitter|KAKAOTALK|Zalo/i.test(ua)
+    || !!window.TelegramWebviewProxy || (android && /; wv\)/.test(ua)) || (ios && !/Safari\//.test(ua) && !navigator.standalone);
+  if (!app) return;
+  const page = location.host + location.pathname;
+  const button = (text, cls, f) => { const b = document.createElement("button"); b.className = cls; b.textContent = text; b.onclick = f; $("ways").append(b); return b; };
+  const stuck = () => setTimeout(() => { if (!document.hidden) $("tip").classList.add("big"); }, 2200);
+  if (android){
+    // A hidden frame makes the request, so an app that refuses it never replaces this page with an error.
+    const ask = url => { const f = document.createElement("iframe"); f.hidden = true; f.src = url; document.body.append(f); setTimeout(() => f.remove(), 3000); };
+    const intent = extra => `intent://${page}#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;${extra}end`;
+    const go = () => { ask(intent("package=com.android.chrome;")); setTimeout(() => { if (!document.hidden) ask(intent("")); }, 1600); }; // Chrome first, then the default browser
+    button("Open in browser", "main", () => { go(); setTimeout(stuck, 1600); });
+    let tried = false; try { tried = sessionStorage.getItem("left") === "1"; sessionStorage.setItem("left", "1"); } catch (e) {}
+    if (!tried) go();
+  } else {
+    button("Open in Safari", "main", () => { location.href = "x-safari-https://" + page; stuck(); });
+    button("Open in Chrome", "quiet", () => { location.href = "googlechromes://" + page; stuck(); });
+  }
+  const copy = button("Copy link", "quiet", async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText("https://" + page); ok = true; } catch (e) {
+      const t = document.createElement("textarea"); t.value = "https://" + page; $("leave").append(t); t.select(); try { ok = document.execCommand("copy"); } catch (x) {} t.remove();
+    }
+    copy.textContent = ok ? "Copied" : "Copy didn't work";
+  });
+  button("Stay here", "quiet", () => { $("leave").hidden = true; });
+  $("leave").hidden = false;
+}
+leaveApp();
 
 /* ===== The globe ===== */
 function build(){
