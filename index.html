@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>သဲသဲ's snow globe</title>
+<meta name="claude:search" content="An interactive 3D Christmas snow globe for သဲသဲ from Koo. Tap five ornaments to hang them on the tree and read a line of a love letter with each one, then place the star to open the whole letter. A candlelit wine-red room, a glass globe with an aurora sky, falling snow and music-box carols.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&family=La+Belle+Aurore&family=Mulish:wght@500;700&family=Noto+Serif+Myanmar:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--wine:#1d040b;--ink:#fff3ea;--soft:#eccabf;--gold:#ffcf87;--paper:#fdeeee;--pen:#5a0f22}
+*{box-sizing:border-box;min-width:0;margin:0}
+html,body{height:100%}
+body{background:radial-gradient(circle at 40% 45%,#6d1629,#2c0711 55%,#120206) fixed;color:var(--ink);font:500 16px/1.55 Mulish,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+button{font:700 15px/1 Mulish,"Segoe UI",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+main{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:max(22px,3.5vh) 20px max(18px,2.5vh);background:linear-gradient(#12020699,transparent 22%,transparent 66%,#120206d9 88%)}
+main button{pointer-events:auto}
+h1{font:italic 500 clamp(36px,10.5vw,52px)/1.08 "Bodoni Moda",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 20px #120206}
+.my{font-family:"Noto Serif Myanmar","Myanmar Text","Myanmar MN",serif;font-style:normal;font-weight:500;font-size:.84em;letter-spacing:0;white-space:nowrap}
+#line{font:italic 500 clamp(20px,5.4vw,24px)/1.35 "Bodoni Moda",Georgia,serif;min-height:4.05em;display:grid;place-content:center;max-width:26em;margin:0 auto;text-wrap:balance;text-shadow:0 1px 12px #120206}
+#line.in{animation:in 1.1s ease both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#hint{text-wrap:balance;color:var(--ink);font-size:16px;max-width:30em;margin-inline:auto!important;margin:4px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.main{min-height:48px;padding:0 26px;border:0;border-radius:99px;background:linear-gradient(#ffe2b0,#f0b160);color:#41101a;box-shadow:0 0 34px #ffb95e55}
+.main:hover{background:linear-gradient(#ffecc9,#f7be72)}
+.quiet{min-height:48px;padding:0 20px;border:1px solid #ffd9b455;border-radius:99px;background:#2a0710cc;color:var(--ink)}
+.quiet:hover{border-color:var(--gold)}
+.dot{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;border-radius:50%;background:none;z-index:1}
+.dot::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid #ffe7c0;box-shadow:0 0 14px #ffcf87;animation:ring 2.2s ease-out infinite}
+.dot::before{content:"";position:absolute;inset:3px;border-radius:50%;border:2.5px solid #ffe3ac;box-shadow:0 0 16px 3px #ffc46bcc,inset 0 0 10px #ffc46b99}
+.dot:hover::before{border-color:#fff;box-shadow:0 0 22px 6px #ffc46b,inset 0 0 12px #ffc46b}
+.dot.hung::before,.dot.hung::after{display:none}
+@keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.7);opacity:0}}
+#veil{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;padding:24px 16px;background:#120206b3;animation:fade .6s ease both}
+@keyframes fade{from{opacity:0}}
+#letter{position:relative;width:min(100%,560px);padding:clamp(30px,6vw,52px) clamp(24px,6vw,54px) 34px;background:linear-gradient(160deg,#fff8f5,var(--paper) 60%,#f6dcdc);color:var(--pen);border-radius:4px;box-shadow:0 30px 80px #000a,inset 0 0 0 9px #fff8f5,inset 0 0 0 10px #c98a8f88;animation:open 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes open{from{opacity:0;transform:perspective(900px) rotateX(-50deg) translateY(40px)}}
+#letter p{font:400 clamp(21px,5.4vw,25px)/1.42 "La Belle Aurore","Segoe Script",cursive;margin-bottom:.7em}
+#letter .to{font-size:clamp(29px,7.5vw,36px)}
+#letter .sign{font-size:clamp(25px,6.5vw,30px);line-height:1.25;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-top:6px}
+.seal{flex:none;width:78px;height:78px}
+#close{display:block;margin:18px auto 0;min-height:44px;padding:0 22px;border:1px solid #5a0f2255;border-radius:99px;background:none;color:var(--pen)}
+#close:hover{background:#5a0f2212}
+[hidden]{display:none!important}
+@media(min-width:860px) and (min-aspect-ratio:23/20){
+main{justify-content:center;text-align:left;padding:0 max(5vw,30px) 0 60vw;background:linear-gradient(90deg,transparent 52%,#120206a6 78%)}
+h1{font-size:clamp(46px,5vw,76px)}
+#line{font-size:clamp(22px,2vw,29px);place-content:start;margin:26px 0 6px;min-height:4.4em}
+.row{justify-content:flex-start}
+#hint{margin-bottom:22px;margin-inline:0!important}}
+@media(max-width:600px){h1 .my{display:block;line-height:1.3;margin-top:.32em}}
+@media(max-height:700px) and (max-width:859px){h1{font-size:32px}#line{font-size:19px;min-height:2.8em}#hint{margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){.dot::after,#line.in,#letter,#veil{animation:none}}
+</style>
+</head>
+<body>
+<div id="dots"></div>
+<main>
+  <h1>Merry Christmas, <span class="my" lang="my">သဲသဲ</span></h1>
+  <div>
+    <p id="line" aria-live="polite">I put a little world in here for you.</p>
+    <p id="hint">Turn your sound on, then wake it up.</p>
+    <div class="row">
+      <button class="main" id="go">Wake the snow globe</button>
+      <button class="quiet" id="shake" hidden>Shake the snow</button>
+      <button class="quiet" id="music" aria-pressed="false">Play music</button>
+    </div>
+  </div>
+</main>
+
+<div id="veil" role="dialog" aria-modal="true" aria-label="Your letter" hidden>
+  <div id="letter">
+    <p class="to">Dear <span class="my" lang="my">သဲသဲ</span>,</p>
+    <p>I was so lucky to meet you by accident this year. It is one of the best things that has ever happened to me.</p>
+    <p>I fell in love with you, and I want to spend the rest of my life with you.</p>
+    <p>Whenever we face problems, let's fix them together, without running away. I will be there through your every up and down.</p>
+    <p>And I hope you will stay with me, even when you see the dark side of me.</p>
+    <div class="foot">
+      <p class="sign">Merry Christmas,<br>Koo</p>
+      <svg class="seal" viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="wax" cx=".35" cy=".3"><stop offset="0" stop-color="#d8405a"/><stop offset="1" stop-color="#7c0f26"/></radialGradient></defs><path fill="url(#wax)" d="M0-46C14-49 21-38 32-34 44-29 42-15 46-4 49 9 39 16 36 27 32 40 17 39 5 45-8 49-17 40-28 36-41 31-40 17-45 5-49-9-39-17-35-28-30-41-13-41 0-46Z"/><circle r="31" fill="none" stroke="#5c0819" stroke-width="2.5" opacity=".7"/><path d="M0 19C-25 2-19-16-8-16-3-16 0-12 0-9 0-12 3-16 8-16 19-16 25 2 0 19Z" fill="#8f1530" stroke="#f08a9b" stroke-width="1.4"/></svg>
+    </div>
+    <button id="close">Back to the snow globe</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ===== The words: change them here ===== */
+const LINES = [
+  "Meeting you by accident this year was the luckiest thing that could happen to me.",
+  "And then, I fell in love with you.",
+  "I want to spend the rest of my life with you.",
+  "Whenever we face problems, let's fix them together, without running away.",
+  "I will be there through your every up and down."
+];
+const STAR_LINE = "And even when you see the dark side of me, I hope you'll stay.";
+
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ===== Music box: two carols, played live ===== */
+const Music = (() => {
+  // [midi note, length in eighths], six eighths to a bar
+  const night = [[67,3],[69,1],[67,2],[64,6],[67,3],[69,1],[67,2],[64,6],[74,4],[74,2],[71,6],[72,4],[72,2],[67,6],
+    [69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],[69,4],[69,2],[72,3],[71,1],[69,2],[67,3],[69,1],[67,2],[64,6],
+    [74,4],[74,2],[77,3],[74,1],[71,2],[72,6],[76,6],[72,2],[67,2],[64,2],[67,3],[65,1],[62,2],[60,12]];
+  const nightC = "C C C C G G C C F F C C F F C C G G C C C G C C".split(" ").flatMap(c => [c, c]);
+  const child = [[0,5],[69,1],[72,2],[74,1],[76,1.5],[77,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,2],[69,1],[69,1.5],[68,.5],[69,1],[71,2],[68,1],[64,2],[69,1],
+    [72,2],[74,1],[76,1.5],[77,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,1.5],[71,.5],[69,1],[68,1.5],[66,.5],[68,1],[69,6],
+    [79,3],[79,1.5],[78,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,2],[69,1],[69,1.5],[68,.5],[69,1],[71,2],[68,1],[64,3],
+    [79,3],[79,1.5],[78,.5],[76,1],[74,2],[71,1],[67,1.5],[69,.5],[71,1],[72,1.5],[71,.5],[69,1],[68,1.5],[66,.5],[68,1],[69,6]];
+  const childC = "Am Am Am Am G G Am Am E E Am Am G G Am E Am Am C C G G Am Am E E C C G G Am E Am Am".split(" ");
+  const CH = {C:[48,55,64], G:[43,50,59], F:[41,48,57], Am:[45,52,60], E:[40,47,56]};
+  const tl = []; let end = 0;
+  const add = (tune, chords, beat, up) => {
+    let t = end;
+    for (const [n, l] of tune){ if (n) tl.push({t, n: n + up, v: .15, d: 1.6 + l * .3}); t += l * beat; }
+    chords.forEach((c, i) => {
+      const s = end + i * 3 * beat, h = CH[c].map(n => n + up);
+      if (i % 2 === 0 || c !== chords[i - 1]) tl.push({t: s, pad: h, d: beat * (c === chords[i + 1] ? 6.5 : 3.5)});
+      (i % 2 ? [h[1] + 12, h[2], h[1]] : [h[0], h[1], h[2]]).forEach((n, k) => tl.push({t: s + k * beat, n: n + 12, v: .042, d: 1.5}));
+    });
+    end = Math.max(t, end + chords.length * 3 * beat) + 1.4;
+  };
+  add(night, nightC, .36, 5); add(child, childC, .35, 0);
+  tl.sort((a, b) => a.t - b.t);
+  const hz = m => 440 * 2 ** ((m - 69) / 12);
+  let ac, out, dry, wet, on = false, timer, start = 0, i = 0;
+  function init(){
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    out = ac.createGain(); out.gain.value = 0; out.connect(ac.destination);
+    dry = ac.createGain(); dry.gain.value = .8; dry.connect(out);
+    const len = ac.sampleRate * 3.4 | 0, buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++){ const d = buf.getChannelData(c); for (let k = 0; k < len; k++) d[k] = (Math.random() * 2 - 1) * (1 - k / len) ** 3.2; }
+    wet = ac.createConvolver(); wet.buffer = buf;
+    const g = ac.createGain(); g.gain.value = .55; wet.connect(g); g.connect(out);
+  }
+  function bell(n, t, v, d){
+    for (const [m, a, k] of [[1, 1, 1], [2, .32, .6], [3.01, .12, .35], [5.4, .07, .12]]){
+      const o = ac.createOscillator(), g = ac.createGain(), e = Math.max(.12, d * k);
+      o.frequency.value = hz(n) * m;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + e);
+      o.connect(g); g.connect(dry); g.connect(wet); o.start(t); o.stop(t + e + .05);
+    }
+  }
+  function pad(ns, t, d){
+    const f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = "lowpass"; f.frequency.value = 620;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.03, t + .7); g.gain.setValueAtTime(.03, t + d - .4); g.gain.linearRampToValueAtTime(0, t + d + .5);
+    f.connect(g); g.connect(dry); g.connect(wet);
+    for (const n of ns) for (const c of [-6, 6]){ const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = hz(n); o.detune.value = c; o.connect(f); o.start(t); o.stop(t + d + .6); }
+  }
+  function tick(){
+    while (start + tl[i].t < ac.currentTime + .5){
+      const e = tl[i], t = Math.max(ac.currentTime, start + e.t);
+      e.pad ? pad(e.pad, t, e.d) : bell(e.n, t, e.v, e.d);
+      if (++i === tl.length){ i = 0; start += end; }
+    }
+  }
+  const ready = () => on && ac.state === "running";
+  return {
+    get on(){ return on; }, get running(){ return !!ac && ready(); },
+    play(){
+      try {
+        if (!ac) init();
+        ac.resume();
+        if (on) return;
+        on = true; i = 0; start = ac.currentTime + .25;
+        out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(.75, ac.currentTime, .6);
+        tick(); timer = setInterval(tick, 120);
+      } catch (e) { on = false; }
+    },
+    pause(){ if (on){ on = false; clearInterval(timer); out.gain.cancelScheduledValues(ac.currentTime); out.gain.setTargetAtTime(0, ac.currentTime, .2); } },
+    hide(h){ if (ac && on) h ? ac.suspend() : ac.resume(); },
+    chime(k){ if (ready()) [77, 81, 84, 89].forEach((n, j) => bell(n + (k > 2 ? 5 : 0), ac.currentTime + j * .07, .05, 1.8)); },
+    sleigh(){ if (ready()) for (let j = 0; j < 14; j++) bell(98 + Math.random() * 10, ac.currentTime + Math.random() * .8, .012, .5); },
+    grand(){ if (ready()) [65, 69, 72, 77, 81, 84, 89, 93, 96].forEach((n, j) => bell(n, ac.currentTime + j * .1, .07, 3)); }
+  };
+})();
+let choseMusic = false;
+function setMusic(p){
+  p ? Music.play() : Music.pause();
+  $("music").textContent = Music.on ? "Pause music" : "Play music";
+  $("music").setAttribute("aria-pressed", Music.on);
+}
+$("music").onclick = () => { choseMusic = true; setMusic(!(Music.on && Music.running)); };
+setMusic(true); // plays at once where the browser allows it
+setTimeout(() => { if (!Music.running && !choseMusic) $("music").textContent = "Play music"; }, 400);
+addEventListener("pointerdown", e => { if (!choseMusic && !Music.running && e.target.id !== "music") setMusic(true); });
+addEventListener("click", e => { if (!choseMusic && !Music.running && e.target.id !== "music") setMusic(true); });
+document.addEventListener("visibilitychange", () => Music.hide(document.hidden));
+
+/* ===== Words on screen ===== */
+function say(text, hint){
+  const l = $("line");
+  l.textContent = text; l.classList.remove("in"); void l.offsetWidth; l.classList.add("in");
+  if (hint !== undefined) $("hint").textContent = hint;
+}
+let letterTimer;
+function openLetter(){ clearTimeout(letterTimer); $("veil").hidden = false; $("close").focus(); }
+function closeLetter(){ $("veil").hidden = true; $("go").focus(); }
+const direct = () => { if (location.hash === "#letter") openLetter(); };
+addEventListener("hashchange", direct); direct();
+$("close").onclick = closeLetter;
+$("veil").onclick = e => { if (e.target.id === "veil") closeLetter(); };
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("veil").hidden) closeLetter(); });
+function flat(){ // no 3D on this device: the letter still opens
+  say("Your letter is here.", ""); $("go").textContent = "Open your letter"; $("go").onclick = openLetter;
+}
+
+/* ===== The globe ===== */
+function build(){
+const T = THREE, R = 1.5, TOP = .98, FOOT = -.5;
+const canvas = document.createElement("canvas");
+const gl = new T.WebGLRenderer({canvas, antialias: true, powerPreference: "high-performance"});
+document.body.prepend(canvas);
+gl.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+gl.outputEncoding = T.sRGBEncoding; gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1.15;
+gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 60);
+const C = h => new T.Color(h).convertSRGBToLinear();
+const V = (x, y, z) => new T.Vector3(x, y, z);
+let seed = 77; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const mix = (a, b, t) => a + (b - a) * t, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+const paint = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d")); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t; };
+const std = (c, rough, metal, more) => new T.MeshStandardMaterial(Object.assign({color: C(c), roughness: rough, metalness: metal}, more));
+const lam = (c, more) => new T.MeshLambertMaterial(Object.assign({color: C(c)}, more));
+const mesh = (g, m, p, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+
+// Room: candlelit wine red with soft, out-of-focus lights
+scene.background = paint(1024, 1024, c => {
+  const g = c.createRadialGradient(400, 470, 30, 480, 500, 760);
+  g.addColorStop(0, "#8a2036"); g.addColorStop(.35, "#54101f"); g.addColorStop(.7, "#280610"); g.addColorStop(1, "#120206");
+  c.fillStyle = g; c.fillRect(0, 0, 1024, 1024);
+});
+const glow = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "#fff"); g.addColorStop(.18, "#ffffffb0"); g.addColorStop(.45, "#ffffff30"); g.addColorStop(1, "#fff0"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const disc = paint(128, 128, c => { const g = c.createRadialGradient(64, 64, 0, 64, 64, 62); g.addColorStop(0, "#ffffff70"); g.addColorStop(.8, "#ffffff90"); g.addColorStop(.92, "#ffffffc0"); g.addColorStop(1, "#fff0"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); });
+const sprite = (map, col, size, op, p, x, y, z) => { const s = new T.Sprite(new T.SpriteMaterial({map, color: C(col), transparent: true, opacity: op, blending: T.AdditiveBlending, depthWrite: false})); s.scale.setScalar(size); s.position.set(x, y, z); p.add(s); return s; };
+const bokeh = Array.from({length: 46}, () => {
+  const z = -5 - rnd() * 7, s = sprite(disc, ["#ffb35c", "#ff7a6b", "#ffe0b0", "#ff9d86", "#ffcf87"][rnd() * 5 | 0], .35 + rnd() * .95, .1, scene, (rnd() - .5) * 17, -2.2 + rnd() * 7.5, z);
+  s.userData = {o: .08 + rnd() * .22, p: rnd() * 6.28}; return s;
+});
+
+// Reflections for brass, lacquer and baubles
+{
+  const e = new T.Scene(), box = (r, g, b, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({color: new T.Color(r, g, b), side: T.DoubleSide})); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
+  e.add(new T.Mesh(new T.SphereGeometry(20, 16, 12), new T.MeshBasicMaterial({color: C("#3a0c17"), side: T.BackSide})));
+  box(14, 9, 5, -6, 5, 6, 3, 5); box(5, 6, 9, 7, 6, 3, 2, 5); box(9, 4, 3, 5, 0, 8, 1.2, 3); box(6, 4, 2.4, 0, 9, -2, 6, 2); box(5, 2.4, 1.4, -8, -1, 1, 2, 2);
+  const p = new T.PMREMGenerator(gl); scene.environment = p.fromScene(e, .03).texture; p.dispose();
+}
+scene.add(new T.HemisphereLight(C("#9fc4e8"), C("#6d2a35"), .55));
+const key = new T.PointLight(C("#ffb070"), 1.1, 14); key.position.set(-3.5, 2, 4); scene.add(key);
+
+// Base: lacquered wood, brass bands, engraved plate
+const lathe = (pts, m, p) => mesh(new T.LatheGeometry(pts.slice().reverse().map(a => new T.Vector2(a[0], a[1])), 96), m, p);
+const brass = std("#f3b765", .22, 1), wood = std("#4a0d18", .28, .25);
+lathe([[1.05, -1.0], [1.16, -1.06], [1.2, -1.14], [1.27, -1.22], [1.32, -1.34], [1.36, -1.62], [1.42, -1.72], [1.52, -1.78], [1.55, -1.88], [1.52, -1.96], [0, -1.97]], wood, scene);
+for (const [r, y, w] of [[1.13, -1.03, .035], [1.285, -1.235, .018], [1.42, -1.735, .03], [1.545, -1.9, .02]]) mesh(new T.TorusGeometry(r, w, 14, 120), brass, scene, 0, y).rotation.x = Math.PI / 2;
+const engrave = c => {
+  const g = c.createLinearGradient(0, 0, 1024, 288); g.addColorStop(0, "#e2a24f"); g.addColorStop(.45, "#ffe1a6"); g.addColorStop(1, "#c98638"); c.fillStyle = g; c.fillRect(0, 0, 1024, 288);
+  c.strokeStyle = "#6d3412"; c.lineWidth = 5; c.strokeRect(18, 18, 988, 252);
+  c.fillStyle = c.strokeStyle = "#4b1a0c"; c.textAlign = "center"; c.lineJoin = "round";
+  const roman = '"Bodoni Moda",Georgia,serif', put = (font, text, x, y, w) => { c.font = font; c.lineWidth = w; c.fillText(text, x, y); c.strokeText(text, x, y); };
+  const f1 = '500 122px "Noto Serif Myanmar","Myanmar Text","Myanmar MN",serif', f2 = `italic 500 132px ${roman}`, n1 = "သဲသဲ", n2 = " & Koo";
+  c.font = f1; const w1 = c.measureText(n1).width; c.font = f2; const w2 = c.measureText(n2).width, x = 512 - (w1 + w2) / 2;
+  c.textAlign = "left"; put(f1, n1, x, 156, 3); put(f2, n2, x + w1, 156, 6);
+  c.textAlign = "center"; put(`italic 500 60px ${roman}`, "Christmas 2026", 512, 238, 3);
+};
+const plate = paint(1024, 288, engrave);
+mesh(new T.CylinderGeometry(1.335, 1.375, .27, 40, 1, true, -.38, .76), new T.MeshStandardMaterial({map: plate, roughness: .4, metalness: .35}), scene, 0, -1.485);
+const pool = new T.Mesh(new T.PlaneGeometry(11, 11), new T.MeshBasicMaterial({map: glow, color: C("#c8472f"), transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false})); pool.rotation.x = -Math.PI / 2; pool.position.y = -1.98; scene.add(pool);
+
+// Sky inside the glass: dusk, stars, moving aurora
+const uT = {value: 0}, uAur = {value: .55};
+scene.add(new T.Mesh(new T.SphereGeometry(R * .985, 64, 48), new T.ShaderMaterial({side: T.BackSide, uniforms: {t: uT, k: uAur},
+  vertexShader: "varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+  fragmentShader: `varying vec3 p;uniform float t,k;
+  float h2(vec2 a){return fract(sin(dot(a,vec2(127.1,311.7)))*43758.5453);}
+  float n2(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+  void main(){
+    float h=p.y,a=atan(p.x,-p.z);
+    vec3 c=mix(vec3(.95,.60,.52),vec3(.30,.36,.55),smoothstep(-.42,.02,h));
+    c=mix(c,vec3(.055,.17,.30),smoothstep(-.12,.38,h));c=mix(c,vec3(.015,.05,.12),smoothstep(.3,.95,h));
+    float cl=n2(vec2(a*3.+t*.02,h*9.))*.6+n2(vec2(a*7.-t*.03,h*20.))*.4;
+    c=mix(c,vec3(1.,.74,.68),smoothstep(.5,.85,cl)*smoothstep(-.45,-.15,h)*(1.-smoothstep(-.1,.22,h))*.55);
+    vec2 g=vec2(a*26.,h*30.),id=floor(g);float r=h2(id);vec2 o=fract(g)-.5-(vec2(h2(id+3.),h2(id+7.))-.5)*.6;
+    c+=step(.80,r)*smoothstep(.13,0.,length(o))*(.6+.4*sin(t*2.+r*90.))*smoothstep(-.1,.3,h);
+    for(int i=0;i<2;i++){float f=float(i);
+      float w=.16+f*.2+.09*sin(a*2.6+t*.22+f*2.)+.05*sin(a*6.-t*.35),d=h-w;
+      float s=smoothstep(-.01,.04,d)*exp(-max(d,0.)*(5.5-f));
+      float ray=.35+.65*n2(vec2(a*16.+t*.35+f*9.,t*.15));
+      c+=s*ray*k*mix(vec3(.12,.95,.62),vec3(.95,.30,.62),smoothstep(.02,.36,d+f*.08));}
+    gl_FragColor=vec4(c,1.);}`})));
+
+// Everything that turns with a drag
+const world = new T.Group(); scene.add(world);
+const moon = new T.DirectionalLight(C("#bcd8ff"), 1.15); moon.position.set(-2.2, 3.4, 2.4); moon.castShadow = true;
+moon.shadow.mapSize.set(1024, 1024); Object.assign(moon.shadow.camera, {left: -1.7, right: 1.7, top: 1.7, bottom: -1.7, near: .5, far: 8}); moon.shadow.bias = -.002; moon.shadow.radius = 4;
+world.add(moon, moon.target);
+const treeLight = new T.PointLight(C("#ffad5c"), 0, 2.6, 1.6); treeLight.position.set(.1, 0, .95); world.add(treeLight);
+
+const ground = (x, z) => -.51 - .16 * (x * x + z * z) / 1.8 + .022 * Math.sin(5 * x + 1) * Math.cos(4.3 * z);
+{
+  const g = new T.LatheGeometry(Array.from({length: 26}, (_, i) => new T.Vector2(i / 25 * 1.335, 0)), 90), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setY(i, ground(p.getX(i), p.getZ(i)));
+  g.computeVertexNormals(); mesh(g, lam("#f3f6ff", {side: T.DoubleSide}), world).castShadow = false;
+  const u = mesh(new T.SphereGeometry(R * .99, 64, 20, 0, 6.2832, 2.01, 1.13), lam("#dfe6f7"), world); u.castShadow = false;
+}
+
+// Fir trees made of thousands of needle tufts
+const tufts = [], up = V(0, 1, 0), q = new T.Quaternion();
+const span = (t, r) => r * (1 - t) ** .92 + .025;
+function fir(x, z, y0, hgt, r, tiers, step, thick){
+  for (let i = 0; i < tiers; i++){
+    const t = i / tiers, rr = span(t, r) * (.88 + rnd() * .2), y = y0 + hgt * (.07 + t * .93), nb = Math.round(5 + rr * 30 * thick);
+    for (let b = 0; b < nb; b++){
+      const a = b / nb * 6.283 + i * 2.4 + rnd() * .2;
+      for (let s = rr * .2; s < rr; s += step) for (let k = 0; k < 2; k++){
+        const out = V(Math.sin(a), .1 - s * .5, Math.cos(a)), side = (rnd() - .5) * 1.7;
+        const d = V(out.x + Math.cos(a) * side, out.y + (rnd() - .35) * .7, out.z - Math.sin(a) * side).normalize();
+        const m = new T.Matrix4().compose(V(x + Math.sin(a) * s, y - s * s * .42, z + Math.cos(a) * s), q.setFromUnitVectors(up, d), V(1, .75 + rnd() * .6, 1).multiplyScalar(thick < 1 ? .72 : 1));
+        const c = rnd() < .13 + .15 * s / rr ? C("#eef4ff") : C("#0b3d2c").lerp(C("#3f9463"), s / rr * .75 * rnd() + .1);
+        tufts.push([m, c]);
+      }
+    }
+  }
+}
+const trunk = lam("#4d2b1c");
+fir(0, 0, FOOT, TOP - FOOT, .64, 25, .052, 1); mesh(new T.CylinderGeometry(.03, .06, 1.2, 8), trunk, world, 0, -.05);
+for (const [x, z, h, r] of [[-1.02, -.5, .62, .2], [-.55, -.98, .85, .25], [.5, -.98, .95, .27], [.98, -.55, .72, .22], [1.14, -.08, .42, .15], [-1.2, .02, .38, .14]]) fir(x, z, ground(x, z) - .02, h, r, 13, .06, .62);
+{
+  const g = new T.ConeGeometry(.017, .1, 4, 1, true); g.translate(0, .045, 0);
+  const im = new T.InstancedMesh(g, new T.MeshLambertMaterial({side: T.DoubleSide}), tufts.length);
+  tufts.forEach(([m, c], i) => { im.setMatrixAt(i, m); im.setColorAt(i, c); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; world.add(im);
+}
+
+// Cottage with warm windows
+{
+  const h = new T.Group(), x = -.8, z = .12; h.position.set(x, ground(x, z) - .02, z); h.rotation.y = .62; world.add(h);
+  mesh(new T.BoxGeometry(.4, .24, .3), lam("#7b3a2b"), h, 0, .12);
+  const s = new T.Shape(); s.moveTo(-.27, 0); s.lineTo(0, .22); s.lineTo(.27, 0); s.lineTo(.2, 0); s.lineTo(-.2, 0);
+  const e = new T.ExtrudeGeometry(s, {depth: .36, bevelEnabled: true, bevelSize: .018, bevelThickness: .018, bevelSegments: 3}); e.translate(0, 0, -.18);
+  mesh(e, lam("#f4f7ff"), h, 0, .235);
+  mesh(new T.BoxGeometry(.06, .16, .06), lam("#8d4a38"), h, .12, .4, -.05); mesh(new T.BoxGeometry(.08, .03, .08), lam("#fff"), h, .12, .49, -.05);
+  const lit = new T.MeshBasicMaterial({color: new T.Color(2.4, 1.35, .5)}), bar = lam("#3c1812");
+  for (const [wx, wy, wz, ry] of [[-.11, .14, .152, 0], [.11, .14, .152, 0], [.202, .14, 0, 1.5708]]){ const w = new T.Group(); w.position.set(wx, wy, wz); w.rotation.y = ry; h.add(w); mesh(new T.PlaneGeometry(.08, .09), lit, w); mesh(new T.BoxGeometry(.008, .09, .006), bar, w); mesh(new T.BoxGeometry(.08, .008, .006), bar, w); }
+  mesh(new T.BoxGeometry(.07, .14, .01), bar, h, 0, .07, .153);
+  sprite(glow, "#ffb45e", .75, .42, h, 0, .13, .24);
+  const l = new T.PointLight(C("#ffa552"), .8, .9, 1.5); l.position.set(0, .12, .32); h.add(l);
+}
+
+// Two people, close together, looking up at the tree
+{
+  const g = new T.Group(), x = .86, z = .34; g.position.set(x, ground(x, z) - .005, z); g.rotation.y = 3.6; g.scale.setScalar(1.12); world.add(g);
+  const who = (px, coat, hair, hgt, girl) => {
+    const p = new T.Group(); p.position.x = px; p.scale.setScalar(hgt); p.rotation.z = px > 0 ? .07 : -.07; g.add(p);
+    for (const s of [-.022, .022]) mesh(new T.CylinderGeometry(.013, .015, .09, 8), lam("#2a1a1c"), p, s, .045);
+    const prof = girl ? [[.075, .07], [.066, .1], [.044, .18], [.046, .235], [.02, .262]] : [[.056, .07], [.055, .14], [.054, .235], [.022, .265]];
+    mesh(new T.LatheGeometry(prof.map(a => new T.Vector2(...a)), 20), lam(coat, {side: T.DoubleSide}), p);
+    for (const s of [-1, 1]){ const a = mesh(new T.CylinderGeometry(.014, .014, .14, 8), lam(coat), p, s * .054, .175); a.rotation.z = s * .26; }
+    mesh(new T.TorusGeometry(.027, .014, 8, 20), lam(girl ? "#fff0e2" : "#c3203b"), p, 0, .264).rotation.x = 1.57;
+    mesh(new T.SphereGeometry(.037, 18, 14), lam("#e9b596"), p, 0, .31);
+    const hr = mesh(new T.SphereGeometry(.041, 18, 14), lam(hair), p, 0, .317, -.007); if (girl) mesh(new T.SphereGeometry(.034, 14, 12), lam(hair), p, 0, .275, -.018).scale.set(1, 1.5, .7); else hr.scale.y = .95;
+    mesh(new T.SphereGeometry(.042, 18, 10, 0, 6.2832, 0, 1.35), lam(girl ? "#fff0e2" : "#27473b"), p, 0, .324); mesh(new T.SphereGeometry(.015, 10, 8), lam(girl ? "#ffffff" : "#c3203b"), p, 0, .372);
+  };
+  who(-.054, "#c81f3d", "#2b1512", .97, true); who(.06, "#22314a", "#1a100e", 1.1, false);
+}
+
+// Glowing points share one shader
+const pts = (attrs, uniforms, vert, frag, parent, order) => {
+  const g = new T.BufferGeometry(); for (const k in attrs) g.setAttribute(k, new T.BufferAttribute(attrs[k][0], attrs[k][1]));
+  const p = new T.Points(g, new T.ShaderMaterial({uniforms, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: T.AdditiveBlending})); p.frustumCulled = false; p.renderOrder = order; parent.add(p); return p;
+};
+const uPx = {value: 1};
+
+// Fairy lights wound round the tree
+const uLit = {value: 0}, uAwake = {value: 0};
+{
+  const n = 230, P = new Float32Array(n * 3), A = new Float32Array(n * 2), K = new Float32Array(n * 3), cols = ["#ffca70", "#ffca70", "#ffe9bd", "#ff6f61", "#ff9dbb"];
+  for (let i = 0; i < n; i++){ const t = 1 - (1 - i / n) ** .62, a = i * .33, r = span(t, .64) * 1.0 + .012, y = FOOT + .1 + (TOP - FOOT - .12) * t - r * r * .3; P.set([Math.sin(a) * r, y, Math.cos(a) * r], i * 3); A.set([t, rnd()], i * 2); const c = new T.Color(cols[rnd() * 5 | 0]); K.set([c.r, c.g, c.b], i * 3); }
+  pts({position: [P, 3], a: [A, 2], k: [K, 3]}, {t: uT, l: uLit, px: uPx},
+    "attribute vec2 a;attribute vec3 k;uniform float t,l,px;varying vec3 c;varying float b;void main(){float on=smoothstep(a.x-.03,a.x+.03,l);b=mix(.1,.75+.25*sin(t*2.4+a.y*60.),on);c=k;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*mix(.055,.17+.05*a.y,on)/-m.z;}",
+    "varying vec3 c;varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;float h=pow(max(0.,1.-d),2.2);float o=smoothstep(.26,.1,d);gl_FragColor=vec4(mix(c,vec3(1.),o)*(h*.75+o)*b,1.);}", world, 3);
+}
+
+// Snow, stirred by shaking
+const NS = 1100, sp = new Float32Array(NS * 3), sv = new Float32Array(NS * 3), ss = new Float32Array(NS), RS = R * .95;
+const drop = (i, fresh) => { const y = fresh ? mix(-.4, 1.3, rnd()) : 1.35 - rnd() * .25, r = Math.sqrt(Math.max(0, RS * RS - y * y)) * Math.sqrt(rnd()), a = rnd() * 6.283; sp.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3); sv.set([0, 0, 0], i * 3); };
+for (let i = 0; i < NS; i++){ drop(i, true); ss[i] = .4 + rnd() ** 2 * .9; }
+const snow = pts({position: [sp, 3], s: [ss, 1]}, {px: uPx, k: uAwake}, "attribute float s;uniform float px;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=px*s*.036/-m.z;}",
+  "uniform float k;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.95,.97,1.)*smoothstep(1.,.25,d)*.9*(.35+.65*k),1.);}", scene, 4);
+let storm = 0;
+function moveSnow(dt, t){
+  storm *= Math.exp(-dt * .75);
+  for (let i = 0; i < NS; i++){
+    const j = i * 3; let x = sp[j], y = sp[j + 1], z = sp[j + 2];
+    const dr = Math.exp(-dt * 1.7), w = i * 1.7;
+    sv[j] = sv[j] * dr + (Math.sin(t * .7 + y * 3 + w) * .05 - z * storm * 1.5) * dt;
+    sv[j + 1] = sv[j + 1] * dr + (-.2 * (.5 + ss[i]) + storm * (1.1 * Math.sin(t * 2.6 + w) + .35)) * dt;
+    sv[j + 2] = sv[j + 2] * dr + (Math.cos(t * .6 + y * 3 + w) * .05 + x * storm * 1.5) * dt;
+    x += sv[j] * dt; y += sv[j + 1] * dt; z += sv[j + 2] * dt;
+    const r = Math.hypot(x, y, z);
+    if (r > RS){ const f = RS / r; x *= f; y *= f; z *= f; sv[j] *= .4; sv[j + 1] *= .4; sv[j + 2] *= .4; }
+    if (y < -.5){ drop(i, storm > .3); continue; }
+    sp[j] = x; sp[j + 1] = y; sp[j + 2] = z;
+  }
+  snow.geometry.attributes.position.needsUpdate = true;
+}
+
+// Gold dust in the room that gathers into a heart
+const uHeart = {value: 0};
+{
+  const n = 2200, P = new Float32Array(n * 3), H = new Float32Array(n * 3), A = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++){
+    P.set([(rnd() - .5) * 9, -2 + rnd() * 6, -3 + rnd() * 4.5], i * 3);
+    const a = rnd() * 6.283, j = (rnd() + rnd() - 1) * .8, s = .172 * (1 + j * .11);
+    H.set([16 * Math.sin(a) ** 3 * s, (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * s + .8, -.55 + (rnd() - .5) * .5], i * 3);
+    A.set([rnd(), rnd()], i * 2);
+  }
+  pts({position: [P, 3], h: [H, 3], a: [A, 2]}, {t: uT, m: uHeart, px: uPx, k: uAwake},
+    "attribute vec3 h;attribute vec2 a;uniform float t,m,px,k;varying float b;varying float w;void main(){float e=smoothstep(a.x*.55,a.x*.55+.45,m);vec3 p=position+vec3(sin(t*.2+a.y*40.)*.25,sin(t*.17+a.x*50.)*.25,0.);vec3 g=h+.025*vec3(sin(t+a.x*60.),cos(t*1.2+a.y*60.),0.);p=mix(p,g,e);float s=sin(e*3.1416)*1.4;p.xz+=s*vec2(sin(a.x*9.+m*7.),cos(a.x*9.+m*7.));w=a.y;b=(.55+.45*sin(t*2.2+a.x*70.))*mix(.22*k*step(a.y,.16),1.,e);vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=px*(.045+.07*a.y*a.y)/-v.z;}",
+    "varying float b;varying float w;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(vec3(1.,.72,.38),vec3(1.,.48,.52),step(.62,w))*(pow(max(0.,1.-d),2.)+smoothstep(.3,.1,d)*.7)*b,1.);}", scene, 2);
+}
+
+// The glass itself
+const glass = new T.Mesh(new T.SphereGeometry(R, 96, 64), new T.ShaderMaterial({transparent: true, depthWrite: false, blending: T.AdditiveBlending,
+  vertexShader: "varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-m.xyz);gl_Position=projectionMatrix*m;}",
+  fragmentShader: `varying vec3 n,v;void main(){vec3 N=normalize(n),V=normalize(v);float f=pow(1.-max(dot(N,V),0.),3.2);vec3 r=reflect(-V,N);
+    vec3 c=f*mix(vec3(.95,.5,.42),vec3(.75,.85,1.),smoothstep(-.4,.7,N.y))*.8;
+    vec2 a=r.xy-vec2(-.62,.55);float w=smoothstep(.20,.12,abs(a.x+a.y*.25))*smoothstep(.30,.2,abs(a.y))*step(0.,r.z+.35);
+    c+=w*vec3(1.,.9,.78)*.3*(.6+.4*smoothstep(-.3,.3,a.y));
+    c+=pow(max(dot(r,normalize(vec3(.75,.42,.5))),0.),90.)*vec3(1.,.85,.7)*.7;
+    c+=pow(max(dot(r,normalize(vec3(.55,-.62,.55))),0.),30.)*vec3(1.,.5,.35)*.16;
+    gl_FragColor=vec4(c,1.);}`})); glass.renderOrder = 6; scene.add(glass);
+
+// Ornaments: on the snow first, on the tree once she taps them
+const spots = [[.1, -.62], [.2, .55], [.36, -.35], [.47, .45], [.66, -.05]];
+const balls = ["#c4122f", "#f5b04c", "#fff1ea", "#ff7f98", "#a80f35"].map((col, i) => {
+  const g = new T.Group(), a = (i - 2) * .31 - .06, x = Math.sin(a) * 1.02, z = Math.cos(a) * 1.02;
+  mesh(new T.SphereGeometry(.082, 32, 24), std(col, .12, .55, {emissive: C(col), emissiveIntensity: .12}), g); mesh(new T.CylinderGeometry(.021, .021, .026, 14), brass, g, 0, .088);
+  const halo = sprite(glow, "#ffc074", .42, .3, g, 0, 0, .06), [t, b] = spots[i], r = span(t, .64) + .035;
+  g.position.set(x, ground(x, z) + .07, z); g.rotation.z = (i - 2) * -.2; world.add(g);
+  return {g, halo, from: g.position.clone(), to: V(Math.sin(b) * r, FOOT + (TOP - FOOT) * (.07 + t * .93) - r * r * .3 - .03, Math.cos(b) * r), hung: false};
+});
+const star = new T.Group(); star.visible = false; world.add(star);
+{
+  const s = new T.Shape(); for (let i = 0; i < 10; i++){ const a = i * Math.PI / 5, r = i % 2 ? .055 : .13; s[i ? "lineTo" : "moveTo"](Math.sin(a) * r, Math.cos(a) * r); }
+  const g = new T.ExtrudeGeometry(s, {depth: .012, bevelEnabled: true, bevelThickness: .03, bevelSize: .012, bevelSegments: 2}); g.translate(0, 0, -.006);
+  mesh(g, std("#ffc65e", .2, .8, {emissive: C("#ff9d2e"), emissiveIntensity: .75}), star);
+}
+const starGlow = sprite(glow, "#ffd48a", 1, .8, star, 0, 0, .05);
+
+/* ----- Story ----- */
+const anims = [];
+const run = (dur, step, done) => anims.push({t: 0, dur: calm ? .01 : dur, step, done});
+let awake = false, busy = false, hung = 0, finished = false, zoom = 1.12, zoomTo = 1.12, litTo = 0, lift = 0, bright = 0;
+const portrait = () => !matchMedia("(min-width:860px) and (min-aspect-ratio:23/20)").matches;
+const dots = [...balls.map((b, i) => dot(`Ornament ${i + 1}`, () => tapBall(i))), dot("The star", placeStar)];
+function dot(name, f){ const d = document.createElement("button"); d.className = "dot"; d.hidden = true; d.setAttribute("aria-label", name); d.onclick = f; $("dots").append(d); return d; }
+
+function shake(p = 1){ storm = calm ? .5 : Math.max(storm, 2.6 * p); Music.sleigh(); }
+$("shake").onclick = () => shake();
+
+$("go").onclick = () => {
+  if (finished) return openLetter();
+  if (awake) return;
+  awake = true; zoomTo = 1; shake(1.1);
+  $("go").hidden = true; $("shake").hidden = false;
+  run(2.2, k => { uAwake.value = k; uAur.value = mix(.55, .8, k); });
+  dots.slice(0, 5).forEach(d => d.hidden = false);
+  say("Five ornaments are waiting in the snow.", "Tap a glowing ornament. When all five and the star are on the tree, your letter opens.");
+};
+
+function tapBall(i){
+  const b = balls[i];
+  if (b.hung) return say(LINES[i]);
+  if (busy) return;
+  busy = b.hung = true; hung++;
+  const line = LINES[hung - 1], order = hung; b.line = line;
+  dots[i].classList.add("hung"); dots[i].onclick = () => say(b.line);
+  Music.chime(order);
+  const mid = b.from.clone().lerp(b.to, .5); mid.z += .28; mid.y += .32;
+  const curve = new T.QuadraticBezierCurve3(b.from, mid, b.to), z0 = b.g.rotation.z;
+  say(line, order < 5 ? `${5 - order} more ${order === 4 ? "ornament" : "ornaments"} and the star, then your letter opens.` : "Here comes the star.");
+  run(1.5, k => { curve.getPoint(k, b.g.position); b.g.rotation.z = z0 * (1 - k); b.halo.material.opacity = .3 + .5 * Math.sin(k * Math.PI); gl.shadowMap.needsUpdate = true; },
+    () => { b.halo.scale.setScalar(.52); b.halo.material.opacity = .42; litTo = order / 5 * .93; storm = Math.max(storm, .5); busy = false; if (order === 5) callStar(); });
+}
+function callStar(){
+  star.visible = true;
+  const a = V(.75, 1.0, .1), z = V(.34, .82, .62);
+  run(2, k => { star.position.lerpVectors(a, z, k); star.scale.setScalar(.2 + .8 * k); star.rotation.z = (1 - k) * 3; }, () => { dots[5].hidden = false; $("hint").textContent = "Tap the star to open your letter."; });
+}
+function placeStar(){
+  if (finished || busy) return; busy = true;
+  dots[5].classList.add("hung"); dots[5].onclick = () => say(STAR_LINE);
+  Music.grand();
+  const from = star.position.clone(), to = V(0, TOP + .11, 0);
+  run(1.6, k => { star.position.lerpVectors(from, to, k); star.position.y += Math.sin(k * Math.PI) * .06; }, () => {
+    busy = false; finished = true; litTo = 1.1; zoomTo = portrait() ? 1.8 : 1.36; shake(.9);
+    say(STAR_LINE, "Here's to the first of countless Christmases with you.");
+    run(4.5, k => { uHeart.value = k; lift = k * .36; bright = k; uAur.value = mix(.8, 1.15, k); });
+    $("go").textContent = "Open your letter"; $("go").hidden = false; $("shake").textContent = "Shake"; letterTimer = setTimeout(openLetter, 8000);
+  });
+}
+
+/* ----- Looking around ----- */
+let rot = 0, rotTo = 0, drag = null, W = 1, H = 1;
+canvas.addEventListener("pointerdown", e => { drag = {x: e.clientX, r: rotTo, moved: 0, lx: e.clientX}; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => { if (!drag) return; const v = Math.abs(e.clientX - drag.lx); drag.lx = e.clientX; drag.moved += v; rotTo = clamp(drag.r + (e.clientX - drag.x) * .006, -1.05, 1.05); if (awake && v > 26 && storm < .6) shake(.7); });
+const drop2 = () => { if (drag && drag.moved < 6 && awake) shake(.8); drag = null; };
+canvas.addEventListener("pointerup", drop2); canvas.addEventListener("pointercancel", () => drag = null);
+
+function size(){
+  W = innerWidth; H = innerHeight; gl.setSize(W, H, false);
+  cam.aspect = W / H;
+  portrait() ? cam.setViewOffset(W, H, 0, H * .03, W, H) : cam.setViewOffset(W, H, W * .185, 0, W, H);
+  cam.updateProjectionMatrix();
+  uPx.value = H * gl.getPixelRatio() / (2 * Math.tan(Math.PI / 12));
+}
+addEventListener("resize", size); size();
+document.fonts && Promise.all([document.fonts.load('italic 500 40px "Bodoni Moda"'), document.fonts.load('500 40px "Noto Serif Myanmar"', "သဲသဲ")]).then(() => {
+  engrave(plate.image.getContext("2d")); plate.needsUpdate = true;
+}).catch(() => {});
+gl.shadowMap.needsUpdate = true;
+
+const v = V(0, 0, 0); let last = 0, time = 0;
+function frame(now){
+  const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; time += dt; uT.value = calm ? 4 : time;
+  for (let i = anims.length - 1; i >= 0; i--){ const a = anims[i]; a.t += dt; const k = Math.min(1, a.t / a.dur); a.step(ease(k)); if (k === 1){ anims.splice(i, 1); a.done && a.done(); } }
+  const soft = 1 - Math.exp(-dt * 1.6);
+  zoom = mix(zoom, zoomTo, soft); uLit.value = mix(uLit.value, litTo, soft);
+  rot = mix(rot, rotTo + (drag || calm ? 0 : Math.sin(time * .25) * .16), 1 - Math.exp(-dt * 6)); world.rotation.y = rot;
+  const js = calm ? 0 : clamp(storm - .9, 0, 1.6) * .012; cam.up.set(Math.sin(time * 31) * js, 1, 0);
+  const vis = portrait() ? Math.max(3.45 / cam.aspect, 7) : Math.max(4.6, 5.6 / cam.aspect), d = vis * zoom / (2 * Math.tan(Math.PI / 12)), y = -.26 + lift;
+  cam.position.set(calm ? 0 : Math.sin(time * .13) * .25, y + d * .085, d); cam.lookAt(0, y, 0); cam.updateMatrixWorld();
+  treeLight.intensity = uLit.value * 1.9 + bright * .5; key.intensity = .75 + uAwake.value * .35;
+  star.rotation.y = calm ? 0 : Math.sin(time * .9) * .5; starGlow.scale.setScalar((finished ? 1.5 : .95) + Math.sin(time * 2.2) * .1);
+  for (const b of bokeh) b.material.opacity = b.userData.o * (.45 + .4 * uAwake.value + .3 * Math.sin(time * .6 + b.userData.p));
+  if (!calm || storm > .02) moveSnow(dt, time);
+  world.updateMatrixWorld();
+  dots.forEach((el, i) => { if (el.hidden) return; (i < 5 ? balls[i].g : star).getWorldPosition(v).project(cam); el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; });
+  gl.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+try { if (!window.THREE) throw 0; build(); } catch (e) { console.warn(e); document.querySelectorAll("canvas").forEach(c => c.remove()); flat(); }
+}
+</script>
+</body>
+</html>
