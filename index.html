@@ -17,22 +17,29 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 canvas:active{cursor:grabbing}
 button{font:700 15px/1 Mulish,"Segoe UI",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
-main{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:max(22px,3.5vh) 20px max(18px,2.5vh);background:linear-gradient(#12020699,transparent 22%,transparent 66%,#120206d9 88%)}
+main{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:max(14px,2.4vh) 16px max(14px,2vh);background:linear-gradient(#12020699,transparent 22%,transparent 70%,#120206d9 92%)}
+.gap{flex:1}
 main button{pointer-events:auto}
 h1{font:italic 500 clamp(36px,10.5vw,52px)/1.08 "Bodoni Moda",Georgia,serif;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 2px 20px #120206}
 .my{font-family:"Noto Serif Myanmar","Myanmar Text","Myanmar MN",serif;font-style:normal;font-weight:500;font-size:.84em;letter-spacing:0;white-space:nowrap}
-#line{font:italic 500 clamp(20px,5.4vw,24px)/1.35 "Bodoni Moda",Georgia,serif;min-height:4.05em;display:grid;place-content:center;max-width:26em;margin:0 auto;text-wrap:balance;text-shadow:0 1px 12px #120206}
-#line.in{animation:in 1.1s ease both}
-@keyframes in{from{opacity:0;transform:translateY(12px)}}
-#hint{text-wrap:balance;color:var(--ink);font-size:16px;max-width:30em;margin-inline:auto!important;margin:4px 0 14px}
+#line{font:italic 500 clamp(18px,5.1vw,23px)/1.35 "Bodoni Moda",Georgia,serif;width:100%;max-width:25em;min-height:calc(4.05em + 24px);padding:12px 18px;display:grid;place-content:center;text-wrap:balance;border:1.5px solid #ffcf8799;border-radius:18px;background:#2f0812eb;box-shadow:0 8px 30px #12020699}
+#line.in{animation:in .7s ease both}
+@keyframes in{from{opacity:.2}}
+#guide{display:flex;align-items:center;justify-content:center;gap:12px;max-width:min(100%,29em);padding:8px 16px;border:1px solid #ffd9b440;border-radius:14px;background:#120206c7}
+#hint{font-size:15px;line-height:1.35;text-align:left;text-wrap:balance}
+#steps{flex:none;display:flex;align-items:center;gap:5px}
+#steps i{width:10px;height:10px;border:1.5px solid var(--gold);border-radius:50%}
+#steps i.on{background:var(--gold);box-shadow:0 0 8px #ffcf87}
+#steps i:last-child{width:16px;height:16px;border:0;border-radius:0;background:#ffcf8759;box-shadow:none;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 59%,81% 95%,50% 74%,19% 95%,29% 59%,0 36%,37% 34%)}
+#steps i.on:last-child{background:var(--gold)}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .main{min-height:48px;padding:0 26px;border:0;border-radius:99px;background:linear-gradient(#ffe2b0,#f0b160);color:#41101a;box-shadow:0 0 34px #ffb95e55}
 .main:hover{background:linear-gradient(#ffecc9,#f7be72)}
 .quiet{min-height:48px;padding:0 20px;border:1px solid #ffd9b455;border-radius:99px;background:#2a0710cc;color:var(--ink)}
 .quiet:hover{border-color:var(--gold)}
 .dot{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;border:0;border-radius:50%;background:none;z-index:1}
-.dot::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid #ffe7c0;box-shadow:0 0 14px #ffcf87;animation:ring 2.2s ease-out infinite}
-.dot::before{content:"";position:absolute;inset:3px;border-radius:50%;border:2.5px solid #ffe3ac;box-shadow:0 0 16px 3px #ffc46bcc,inset 0 0 10px #ffc46b99}
+.dot::after{content:"";position:absolute;inset:calc((50px - var(--d,40px)) / 2);border-radius:50%;border:3px solid #ffe7c0;box-shadow:0 0 14px #ffcf87;animation:ring 2.2s ease-out infinite}
+.dot::before{content:"";position:absolute;inset:calc((46px - var(--d,40px)) / 2);border-radius:50%;border:2.5px solid #ffe3ac;box-shadow:0 0 16px 3px #ffc46bcc,inset 0 0 10px #ffc46b99}
 .dot:hover::before{border-color:#fff;box-shadow:0 0 22px 6px #ffc46b,inset 0 0 12px #ffc46b}
 .dot.hung::before,.dot.hung::after{display:none}
 @keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.7);opacity:0}}
@@ -53,14 +60,15 @@ h1{font:italic 500 clamp(36px,10.5vw,52px)/1.08 "Bodoni Moda",Georgia,serif;lett
 #leave .tip{margin:14px 0 0}
 #leave .tip.big{color:var(--gold);font-weight:700}
 [hidden]{display:none!important}
-@media(min-width:860px) and (min-aspect-ratio:23/20){
-main{justify-content:center;text-align:left;padding:0 max(5vw,30px) 0 60vw;background:linear-gradient(90deg,transparent 52%,#120206a6 78%)}
-h1{font-size:clamp(46px,5vw,76px)}
-#line{font-size:clamp(22px,2vw,29px);place-content:start;margin:26px 0 6px;min-height:4.4em}
-.row{justify-content:flex-start}
-#hint{margin-bottom:22px;margin-inline:0!important}}
 @media(max-width:600px){h1 .my{display:block;line-height:1.3;margin-top:.32em}}
-@media(max-height:700px) and (max-width:859px){h1{font-size:32px}#line{font-size:19px;min-height:2.8em}#hint{margin-bottom:10px}}
+@media(max-height:740px){h1{font-size:clamp(26px,8.2vw,36px)}h1 .my{display:inline;margin:0}}
+@media(max-width:420px){.main,.quiet{padding:0 16px;font-size:14px;min-height:46px}.row{gap:8px;flex-wrap:nowrap}}
+@media(min-width:620px) and (min-aspect-ratio:23/20){
+main{justify-content:center;align-items:flex-start;gap:16px;text-align:left;padding:0 max(4vw,20px) 0 59vw;background:linear-gradient(90deg,transparent 52%,#120206a6 78%)}
+.gap{display:none}h1{font-size:clamp(34px,5vw,76px);margin-bottom:8px}
+#line{order:1;font-size:clamp(20px,1.9vw,27px);place-content:center start;padding:16px 22px;min-height:calc(4.05em + 32px)}
+#guide{order:2}.row{order:3;justify-content:flex-start;flex-wrap:wrap}}
+@media(min-width:620px) and (min-aspect-ratio:23/20) and (max-height:500px){main{gap:8px}h1{font-size:25px;margin:0}#line{font-size:17px;padding:8px 14px;min-height:calc(4.05em + 16px)}#hint{font-size:13px}.main,.quiet{min-height:44px;font-size:14px;padding:0 16px}}
 @media(prefers-reduced-motion:reduce){.dot::after,#line.in,#letter,#veil{animation:none}}
 </style>
 </head>
@@ -68,14 +76,13 @@ h1{font-size:clamp(46px,5vw,76px)}
 <div id="dots"></div>
 <main>
   <h1>Merry Christmas, <span class="my" lang="my">သဲသဲ</span></h1>
-  <div>
-    <p id="line" aria-live="polite">I put a little world in here for you.</p>
-    <p id="hint">Turn your sound on, then wake it up.</p>
-    <div class="row">
-      <button class="main" id="go">Wake the snow globe</button>
-      <button class="quiet" id="shake" hidden>Shake the snow</button>
-      <button class="quiet" id="music" aria-pressed="false">Play music</button>
-    </div>
+  <div id="guide"><span id="steps" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i></span><p id="hint">Turn your sound on, then wake it up.</p></div>
+  <div class="gap"></div>
+  <p id="line" aria-live="polite">I put a little world in here for you.</p>
+  <div class="row">
+    <button class="main" id="go">Wake the snow globe</button>
+    <button class="quiet" id="shake" hidden>Shake the snow</button>
+    <button class="quiet" id="music" aria-pressed="false">Play music</button>
   </div>
 </main>
 
@@ -210,14 +217,15 @@ addEventListener("click", e => { if (!choseMusic && !Music.running && e.target.i
 document.addEventListener("visibilitychange", () => Music.hide(document.hidden));
 
 /* ===== Words on screen ===== */
+const steps = n => { $("steps").hidden = false; [...$("steps").children].forEach((e, i) => e.classList.toggle("on", i < n)); };
 function say(text, hint){
   const l = $("line");
   l.textContent = text; l.classList.remove("in"); void l.offsetWidth; l.classList.add("in");
   if (hint !== undefined) $("hint").textContent = hint;
 }
-let letterTimer;
-function openLetter(){ clearTimeout(letterTimer); $("veil").hidden = false; $("close").focus(); }
-function closeLetter(){ $("veil").hidden = true; $("go").focus(); }
+let letterTimer, letterDone = false;
+function openLetter(){ clearTimeout(letterTimer); $("veil").hidden = false; $("close").focus({preventScroll: true}); $("veil").scrollTop = 0; }
+function closeLetter(){ $("veil").hidden = true; $("go").focus(); if (letterDone) say("Here's to the first of countless Christmases with you.", "Open your letter again any time."); }
 const direct = () => { if (location.hash === "#letter") openLetter(); };
 addEventListener("hashchange", direct); direct();
 $("close").onclick = closeLetter;
@@ -490,7 +498,7 @@ const glass = new T.Mesh(new T.SphereGeometry(R, 96, 64), new T.ShaderMaterial({
 // Ornaments: on the snow first, on the tree once she taps them
 const spots = [[.1, -.62], [.2, .55], [.36, -.35], [.47, .45], [.66, -.05]];
 const balls = ["#c4122f", "#f5b04c", "#fff1ea", "#ff7f98", "#a80f35"].map((col, i) => {
-  const g = new T.Group(), a = (i - 2) * .31 - .06, x = Math.sin(a) * 1.02, z = Math.cos(a) * 1.02;
+  const g = new T.Group(), a = (i - 2) * .33 - .05, x = Math.sin(a) * 1.02, z = Math.cos(a) * 1.02;
   mesh(new T.SphereGeometry(.082, 32, 24), std(col, .12, .55, {emissive: C(col), emissiveIntensity: .12}), g); mesh(new T.CylinderGeometry(.021, .021, .026, 14), brass, g, 0, .088);
   const halo = sprite(glow, "#ffc074", .42, .3, g, 0, 0, .06), [t, b] = spots[i], r = span(t, .64) + .035;
   g.position.set(x, ground(x, z) + .07, z); g.rotation.z = (i - 2) * -.2; world.add(g);
@@ -507,10 +515,11 @@ const starGlow = sprite(glow, "#ffd48a", 1, .8, star, 0, 0, .05);
 /* ----- Story ----- */
 const anims = [];
 const run = (dur, step, done) => anims.push({t: 0, dur: calm ? .01 : dur, step, done});
-let awake = false, busy = false, hung = 0, finished = false, zoom = 1.12, zoomTo = 1.12, litTo = 0, lift = 0, bright = 0;
-const portrait = () => !matchMedia("(min-width:860px) and (min-aspect-ratio:23/20)").matches;
+let awake = false, busy = false, hung = 0, landed = 0, finished = false, zoom = 1.12, zoomTo = 1.12, litTo = 0, lift = 0, bright = 0;
+const portrait = () => !matchMedia("(min-width:620px) and (min-aspect-ratio:23/20)").matches;
 const dots = [...balls.map((b, i) => dot(`Ornament ${i + 1}`, () => tapBall(i))), dot("The star", placeStar)];
-function dot(name, f){ const d = document.createElement("button"); d.className = "dot"; d.hidden = true; d.setAttribute("aria-label", name); d.onclick = f; $("dots").append(d); return d; }
+function dot(name, f){ const d = document.createElement("button"); d.className = "dot"; d.hidden = true; d.setAttribute("aria-label", name); d.act = f; d.onclick = e => (e.detail ? near(e.clientX, e.clientY, 60) || d : d).act(); $("dots").append(d); return d; }
+function near(x, y, max){ let best = null; for (const d of dots) if (!d.hidden){ const g = Math.hypot(x - d.x, y - d.y) + (d.classList.contains("hung") ? 18 : 0); if (g < max){ max = g; best = d; } } return best; }
 
 function shake(p = 1){ storm = calm ? .5 : Math.max(storm, 2.6 * p); Music.sleigh(); }
 $("shake").onclick = () => shake();
@@ -518,26 +527,25 @@ $("shake").onclick = () => shake();
 $("go").onclick = () => {
   if (finished) return openLetter();
   if (awake) return;
-  awake = true; zoomTo = 1; shake(1.1);
+  awake = true; zoomTo = 1; steps(0); shake(1.1);
   $("go").hidden = true; $("shake").hidden = false;
   run(2.2, k => { uAwake.value = k; uAur.value = mix(.55, .8, k); });
   dots.slice(0, 5).forEach(d => d.hidden = false);
-  say("Five ornaments are waiting in the snow.", "Tap a glowing ornament. When all five and the star are on the tree, your letter opens.");
+  say("Five ornaments are waiting in the snow.", "Tap the glowing ones to unlock your letter.");
 };
 
 function tapBall(i){
   const b = balls[i];
-  if (b.hung) return say(LINES[i]);
-  if (busy) return;
-  busy = b.hung = true; hung++;
+  if (b.hung) return;
+  b.hung = true; hung++; steps(hung);
   const line = LINES[hung - 1], order = hung; b.line = line;
-  dots[i].classList.add("hung"); dots[i].onclick = () => say(b.line);
+  dots[i].classList.add("hung"); dots[i].act = () => say(b.line);
   Music.chime(order);
   const mid = b.from.clone().lerp(b.to, .5); mid.z += .28; mid.y += .32;
   const curve = new T.QuadraticBezierCurve3(b.from, mid, b.to), z0 = b.g.rotation.z;
-  say(line, order < 5 ? `${5 - order} more ${order === 4 ? "ornament" : "ornaments"} and the star, then your letter opens.` : "Here comes the star.");
+  say(line, order < 5 ? `${5 - order} more ${order === 4 ? "ornament" : "ornaments"} and the star to unlock your letter.` : "Here comes the star.");
   run(1.5, k => { curve.getPoint(k, b.g.position); b.g.rotation.z = z0 * (1 - k); b.halo.material.opacity = .3 + .5 * Math.sin(k * Math.PI); gl.shadowMap.needsUpdate = true; },
-    () => { b.halo.scale.setScalar(.52); b.halo.material.opacity = .42; litTo = order / 5 * .93; storm = Math.max(storm, .5); busy = false; if (order === 5) callStar(); });
+    () => { b.halo.scale.setScalar(.52); b.halo.material.opacity = .42; landed++; litTo = landed / 5 * .93; storm = Math.max(storm, .5); if (landed === 5) callStar(); });
 }
 function callStar(){
   star.visible = true;
@@ -546,12 +554,12 @@ function callStar(){
 }
 function placeStar(){
   if (finished || busy) return; busy = true;
-  dots[5].classList.add("hung"); dots[5].onclick = () => say(STAR_LINE);
+  dots[5].classList.add("hung"); dots[5].act = () => say(STAR_LINE);
   Music.grand();
   const from = star.position.clone(), to = V(0, TOP + .11, 0);
   run(1.6, k => { star.position.lerpVectors(from, to, k); star.position.y += Math.sin(k * Math.PI) * .06; }, () => {
-    busy = false; finished = true; litTo = 1.1; zoomTo = portrait() ? 1.8 : 1.36; shake(.9);
-    say(STAR_LINE, "Here's to the first of countless Christmases with you.");
+    busy = false; finished = true; litTo = 1.1; zoomTo = portrait() ? 1 : 1.36; letterDone = true; if (portrait()) $("shake").hidden = true; shake(.9);
+    steps(6); say(STAR_LINE, "Your letter is unlocked. It opens in a moment.");
     run(4.5, k => { uHeart.value = k; lift = k * .36; bright = k; uAur.value = mix(.8, 1.15, k); });
     $("go").textContent = "Open your letter"; $("go").hidden = false; $("shake").textContent = "Shake"; letterTimer = setTimeout(openLetter, 8000);
   });
@@ -561,13 +569,17 @@ function placeStar(){
 let rot = 0, rotTo = 0, drag = null, W = 1, H = 1;
 canvas.addEventListener("pointerdown", e => { drag = {x: e.clientX, r: rotTo, moved: 0, lx: e.clientX}; canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener("pointermove", e => { if (!drag) return; const v = Math.abs(e.clientX - drag.lx); drag.lx = e.clientX; drag.moved += v; rotTo = clamp(drag.r + (e.clientX - drag.x) * .006, -1.05, 1.05); if (awake && v > 26 && storm < .6) shake(.7); });
-const drop2 = () => { if (drag && drag.moved < 6 && awake) shake(.8); drag = null; };
+const drop2 = e => { if (drag && drag.moved < 6 && awake){ const d = near(e.clientX, e.clientY, 34); d ? d.act() : shake(.8); } drag = null; };
 canvas.addEventListener("pointerup", drop2); canvas.addEventListener("pointercancel", () => drag = null);
 
+// Upright screens: the globe fills exactly the gap between the guide box and the words box
+let roomTo = {c: 300, h: 300}, room = null;
+function measure(){ const a = $("guide").offsetTop + $("guide").offsetHeight + 4, b = $("line").offsetTop - 12; roomTo = {c: (a + b) / 2, h: Math.max(120, b - a)}; if (!room) room = {...roomTo}; }
+const boxes = new ResizeObserver(measure); for (const id of ["guide", "line", "go"]) boxes.observe($(id));
 function size(){
   W = innerWidth; H = innerHeight; gl.setSize(W, H, false);
   cam.aspect = W / H;
-  portrait() ? cam.setViewOffset(W, H, 0, H * .03, W, H) : cam.setViewOffset(W, H, W * .185, 0, W, H);
+  measure();
   cam.updateProjectionMatrix();
   uPx.value = H * gl.getPixelRatio() / (2 * Math.tan(Math.PI / 12));
 }
@@ -585,14 +597,22 @@ function frame(now){
   zoom = mix(zoom, zoomTo, soft); uLit.value = mix(uLit.value, litTo, soft);
   rot = mix(rot, rotTo + (drag || calm ? 0 : Math.sin(time * .25) * .16), 1 - Math.exp(-dt * 6)); world.rotation.y = rot;
   const js = calm ? 0 : clamp(storm - .9, 0, 1.6) * .012; cam.up.set(Math.sin(time * 31) * js, 1, 0);
-  const vis = portrait() ? Math.max(3.45 / cam.aspect, 7) : Math.max(4.6, 5.6 / cam.aspect), d = vis * zoom / (2 * Math.tan(Math.PI / 12)), y = -.26 + lift;
+  let vis, y;
+  if (portrait()){
+    const lo = mix(-2.13, -2.32, bright), hi = mix(1.62, 3.2, bright), half = mix(1.7, 3, bright);
+    room.c = mix(room.c, roomTo.c, soft); room.h = mix(room.h, roomTo.h, soft);
+    vis = Math.max(2 * half / cam.aspect, (hi - lo) * H / room.h); y = (lo + hi) / 2;
+    cam.setViewOffset(W, H, 0, H / 2 - room.c, W, H);
+  } else { vis = Math.max(4.6, 5.6 / cam.aspect); y = -.26 + lift; cam.setViewOffset(W, H, W * .185, 0, W, H); }
+  $("dots").style.setProperty("--d", clamp(.36 / vis * H, 27, 46).toFixed(1) + "px");
+  const d = vis * zoom / (2 * Math.tan(Math.PI / 12));
   cam.position.set(calm ? 0 : Math.sin(time * .13) * .25, y + d * .085, d); cam.lookAt(0, y, 0); cam.updateMatrixWorld();
   treeLight.intensity = uLit.value * 1.9 + bright * .5; key.intensity = .75 + uAwake.value * .35;
   star.rotation.y = calm ? 0 : Math.sin(time * .9) * .5; starGlow.scale.setScalar((finished ? 1.5 : .95) + Math.sin(time * 2.2) * .1);
   for (const b of bokeh) b.material.opacity = b.userData.o * (.45 + .4 * uAwake.value + .3 * Math.sin(time * .6 + b.userData.p));
   if (!calm || storm > .02) moveSnow(dt, time);
   world.updateMatrixWorld();
-  dots.forEach((el, i) => { if (el.hidden) return; (i < 5 ? balls[i].g : star).getWorldPosition(v).project(cam); el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; });
+  dots.forEach((el, i) => { if (el.hidden) return; (i < 5 ? balls[i].g : star).getWorldPosition(v).project(cam); el.x = (v.x + 1) / 2 * W; el.y = (1 - v.y) / 2 * H; el.style.transform = `translate(${((v.x + 1) / 2 * W).toFixed(1)}px,${((1 - v.y) / 2 * H).toFixed(1)}px)`; });
   gl.render(scene, cam);
   requestAnimationFrame(frame);
 }
